@@ -642,13 +642,60 @@ document.querySelectorAll(".nav-item").forEach(button => {
 });
 
 // Ручной майнинг
-document.getElementById("mineButton").addEventListener("click", () => {
-  state.balance += 1;
-  state.clicks += 1;
-  state.manualEarned += 1;
+let miningInProgress = false;
 
-  saveState();
-  render();
+document.getElementById("mineButton").addEventListener("click", async () => {
+  if (miningInProgress) return;
+
+  const telegram = window.Telegram?.WebApp;
+  const initData = telegram?.initData;
+
+  if (!initData) {
+    alert("Открой игру через Telegram");
+    return;
+  }
+
+  miningInProgress = true;
+
+  const mineButton = document.getElementById("mineButton");
+  mineButton.disabled = true;
+
+  try {
+    const result = await fetch(MINE_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+      },
+      body: JSON.stringify({ initData })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok) {
+      if (result.status === 429) {
+        alert("Подожди немного перед следующим майнингом");
+      } else {
+        alert(data.error || "Ошибка майнинга");
+      }
+      return;
+    }
+
+    state.balance = Number(data.balance);
+    state.clicks += 1;
+    state.manualEarned += Number(data.reward);
+
+    saveState();
+    render();
+
+  } catch (error) {
+    console.error("Mining error:", error);
+    alert("Не удалось связаться с сервером");
+  } finally {
+    miningInProgress = false;
+    mineButton.disabled = false;
+  }
 });
 
 // Покупка GPU
