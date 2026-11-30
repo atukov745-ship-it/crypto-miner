@@ -642,7 +642,52 @@ document.querySelectorAll(".nav-item").forEach(button => {
 
 // Ручной майнинг
 let miningInProgress = false;
+let incomeSyncInProgress = false;
 
+async function syncPassiveIncome() {
+  if (incomeSyncInProgress) return;
+
+  const telegram = window.Telegram?.WebApp;
+  const initData = telegram?.initData;
+
+  if (!initData) return;
+
+  incomeSyncInProgress = true;
+
+  try {
+    const result = await fetch(MINE_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+      },
+      body: JSON.stringify({
+        initData,
+        action: "income"
+      })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok) {
+      console.error("Income sync error:", data.error);
+      return;
+    }
+
+    state.balance = Number(data.balance);
+
+    saveState();
+    render();
+
+  } catch (error) {
+    console.error("Income sync failed:", error);
+  } finally {
+    incomeSyncInProgress = false;
+  }
+}
+
+setInterval(syncPassiveIncome, 5000);
 document.getElementById("mineButton").addEventListener("click", async () => {
   if (miningInProgress) return;
 
