@@ -712,15 +712,7 @@ document.getElementById("buyButton").addEventListener("click", () => {
 });
 
 // Пассивный доход
-setInterval(() => {
-  const income = state.gpu - 1;
 
-  if(income > 0){
-    state.balance += income;
-    saveState();
-    render();
-  }
-},1000);
 
 render();
 </script>
