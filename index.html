@@ -677,8 +677,16 @@ async function syncPassiveIncome() {
 
     state.balance = Number(data.balance);
 
-    saveState();
-    render();
+if (data.gpu_count !== undefined) {
+  state.gpu = Number(data.gpu_count);
+}
+
+if (data.gpu_price !== undefined) {
+  state.price = Number(data.gpu_price);
+}
+
+saveState();
+render();
 
   } catch (error) {
     console.error("Income sync failed:", error);
