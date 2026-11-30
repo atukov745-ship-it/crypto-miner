@@ -751,17 +751,52 @@ document.getElementById("mineButton").addEventListener("click", async () => {
 });
 
 // Покупка GPU
-document.getElementById("buyButton").addEventListener("click", () => {
-  if(state.balance < state.price) return;
-  if(state.gpu >= Number.MAX_SAFE_INTEGER) return;
-  if(state.price > Number.MAX_SAFE_INTEGER / 1.5) return;
+document.getElementById("buyButton").addEventListener("click", async () => {
+  if (miningInProgress || incomeSyncInProgress) return;
 
-  state.balance -= state.price;
-  state.gpu += 1;
-  state.price = Math.ceil(state.price * 1.5);
+  const telegram = window.Telegram?.WebApp;
+  const initData = telegram?.initData;
 
-  saveState();
-  render();
+  if (!initData) {
+    console.error("Telegram authorization data is missing");
+    return;
+  }
+
+  miningInProgress = true;
+
+  try {
+    const result = await fetch(MINE_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+      },
+      body: JSON.stringify({
+        initData,
+        action: "buy_gpu"
+      })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok || !data.success) {
+      console.error("GPU purchase failed:", data.error);
+      return;
+    }
+
+    state.balance = Number(data.balance);
+    state.gpu = Number(data.gpu_count);
+    state.price = Number(data.price);
+
+    saveState();
+    render();
+
+  } catch (error) {
+    console.error("GPU purchase error:", error);
+  } finally {
+    miningInProgress = false;
+  }
 });
 
 // Пассивный доход
