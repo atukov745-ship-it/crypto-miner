@@ -643,7 +643,8 @@ document.querySelectorAll(".nav-item").forEach(button => {
 // Ручной майнинг
 let miningInProgress = false;
 let incomeSyncInProgress = false;
-
+let balanceUpdatedAt = Date.now();
+let balanceProjectionEnabled = false;
 async function syncPassiveIncome() {
   if (incomeSyncInProgress) return;
 
