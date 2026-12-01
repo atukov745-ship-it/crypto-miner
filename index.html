@@ -704,6 +704,7 @@ render();
 }
 
 setInterval(syncPassiveIncome, 5000);
+  setInterval(render, 1000);
 document.getElementById("mineButton").addEventListener("click", async () => {
   if (miningInProgress) return;
 
