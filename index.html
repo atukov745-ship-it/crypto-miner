@@ -650,8 +650,9 @@ let miningInProgress = false;
 let incomeSyncInProgress = false;
 let balanceUpdatedAt = Date.now();
 let balanceProjectionEnabled = false;
+  let balanceUpdateVersion = 0;
 async function syncPassiveIncome() {
-  if (incomeSyncInProgress) return;
+  if (incomeSyncInProgress || miningInProgress) return;
 
   const telegram = window.Telegram?.WebApp;
   const initData = telegram?.initData;
@@ -659,6 +660,7 @@ async function syncPassiveIncome() {
   if (!initData) return;
 
   incomeSyncInProgress = true;
+  const requestVersion = ++balanceUpdateVersion;
 
   try {
     const result = await fetch(MINE_FUNCTION_URL, {
@@ -680,8 +682,12 @@ async function syncPassiveIncome() {
       console.error("Income sync error:", data.error);
       return;
     }
+    if (requestVersion !== balanceUpdateVersion) {
+  return;
+}
 
     state.balance = Number(data.balance);
+    balanceUpdateVersion++;
 balanceUpdatedAt = Date.now();
 balanceProjectionEnabled = true;
 if (data.gpu_count !== undefined) {
