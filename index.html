@@ -577,12 +577,11 @@ function format(number){
 }
 
 function render(){
+  const income = Math.max(state.gpu - 1, 0) * (2.5 / 11);
 const hour = income * 3600;
   const elapsed = balanceProjectionEnabled
   ? (Date.now() - balanceUpdatedAt) / 1000
   : 0;
-
-const income = Math.max(state.gpu - 1, 0) * (2.5 / 11);
 
 const displayedBalance = state.balance + income * elapsed;
 const balance = format(displayedBalance);
