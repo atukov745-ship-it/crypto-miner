@@ -743,6 +743,8 @@ document.getElementById("mineButton").addEventListener("click", async () => {
     }
 
     state.balance = Number(data.balance);
+    balanceUpdatedAt = Date.now();
+balanceProjectionEnabled = true;
     state.clicks += 1;
     state.manualEarned += Number(data.reward);
 
